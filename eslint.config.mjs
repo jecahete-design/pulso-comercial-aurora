@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Versión .NET: tiene su propio código y compilación.
+    "dotnet/**",
   ]),
 ]);
 

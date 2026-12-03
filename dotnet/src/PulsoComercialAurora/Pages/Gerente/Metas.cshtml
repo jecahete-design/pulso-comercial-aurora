@@ -1,0 +1,161 @@
+@page
+@model PulsoComercialAurora.Pages.Gerente.MetasModel
+@{
+    var m = Model;
+    var cfg = m.Config;
+    var textoDias = cfg.DiasLaborales == "1,2,3,4,5" ? "lunes a viernes" : $"{m.DiasSemana} días por semana";
+    string? Valor(decimal? d) => d?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+    void TablaActividad(bool ajuste)
+    {
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm" data-metas data-dias-semana="@m.DiasSemana" data-dias-mes="@m.DiasMes">
+                <thead class="text-left text-slate-500">
+                    <tr>
+                        <th class="pb-2 pr-3 font-medium">Actividad</th>
+                        @if (ajuste) { <th class="pb-2 pr-3 font-medium">General diaria</th> }
+                        <th class="pb-2 pr-3 font-medium">@(ajuste ? "+ Incremento diario" : "Meta diaria")</th>
+                        @if (ajuste) { <th class="pb-2 pr-3 font-medium">Total diario</th> }
+                        <th class="pb-2 pr-3 font-medium">Semanal (× @m.DiasSemana)</th>
+                        <th class="pb-2 font-medium">Mensual (× @m.DiasMes)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Pulso.Actividades)
+                    {
+                        var clave = Pulso.Clave(a);
+                        var general = m.GeneralDiaria[a];
+                        <tr data-general="@(ajuste ? general ?? 0 : 0)">
+                            <td class="py-1.5 pr-3">@Pulso.Nombre(a)</td>
+                            @if (ajuste) { <td class="py-1.5 pr-3 text-slate-500">@(general is null ? "Sin meta" : Formato.Entero(general.Value))</td> }
+                            <td class="py-1.5 pr-3">
+                                <input name="@(ajuste ? "incremento" : "diaria")_@clave" type="number" inputmode="numeric" min="1" step="1"
+                                       value="@(ajuste ? m.IncrementoDiario[a] : general)"
+                                       aria-label="@(ajuste ? "Incremento diario" : "Meta diaria") de @Pulso.Nombre(a)" class="campo max-w-28" />
+                            </td>
+                            @if (ajuste) { <td class="py-1.5 pr-3 font-medium" data-total>—</td> }
+                            <td class="py-1.5 pr-3 tabular-nums" data-semanal>—</td>
+                            <td class="py-1.5 tabular-nums" data-mensual>—</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+<div class="flex max-w-4xl flex-col gap-6">
+    <h1 class="text-xl font-semibold">Configuración de metas</h1>
+
+    <section class="tarjeta flex flex-wrap items-end justify-between gap-4">
+        <form method="get" class="flex items-end gap-2">
+            @if (m.Vendedor is not null) { <input type="hidden" name="vendedor" value="@m.Vendedor.Id" /> }
+            <div>
+                <label for="periodo" class="etiqueta">Período</label>
+                <input id="periodo" name="periodo" type="month" value="@m.Periodo.Texto" required class="campo" />
+            </div>
+            <button type="submit" class="boton-secundario py-2">Ver metas</button>
+        </form>
+        <p class="text-sm text-slate-600">
+            Jornada: <strong>@cfg.HorasJornada h</strong> diarias, @textoDias (@(cfg.HorasJornada * m.DiasSemana) h por semana).
+            @Formato.NombrePeriodo(m.Periodo) tiene <strong>@m.DiasMes días laborales</strong>.
+        </p>
+    </section>
+
+    <section class="tarjeta">
+        <h2 class="font-medium">Metas generales · @Formato.NombrePeriodo(m.Periodo)</h2>
+        <p class="mt-1 text-sm text-slate-600">Aplican a todos los Desarrolladores de Negocios. Escribe solo la meta diaria: la semanal y la mensual se calculan solas.</p>
+        @if (m.Sugeridas)
+        {
+            <p class="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Este período aún no tiene metas. Se muestran las del mes anterior como sugerencia; no quedan vigentes hasta que pulses Guardar metas generales.</p>
+        }
+        <form method="post" asp-page-handler="Generales" class="mt-4 flex flex-col gap-5">
+            <input type="hidden" name="anio" value="@m.Periodo.Anio" />
+            <input type="hidden" name="mes" value="@m.Periodo.Mes" />
+            <div>
+                <label for="monto" class="etiqueta">Meta mensual de ventas por persona (@cfg.Moneda)</label>
+                <input id="monto" name="monto" type="number" inputmode="decimal" min="0.01" step="0.01" value="@Valor(m.GeneralVentas)" class="campo max-w-xs" />
+            </div>
+            @{ TablaActividad(false); }
+            <p class="text-xs text-slate-500">Deja vacía una actividad si no tiene meta este mes.</p>
+            <div><button type="submit" class="boton">Guardar metas generales</button></div>
+        </form>
+    </section>
+
+    @if (m.Vendedor is null)
+    {
+        <p class="tarjeta text-sm text-slate-600">Todavía no hay Desarrolladores de Negocios activos. Créalos en Usuarios para asignarles ajustes individuales.</p>
+    }
+    else
+    {
+        <section class="tarjeta">
+            <h2 class="mb-3 font-medium">Meta de cada persona · @Formato.NombrePeriodo(m.Periodo)</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="text-left text-slate-500">
+                        <tr>
+                            <th class="pb-2 pr-3 font-medium">Desarrollador de Negocios</th>
+                            <th class="pb-2 pr-3 text-right font-medium">Meta de ventas</th>
+                            <th class="pb-2 pr-3 font-medium">Ajuste</th>
+                            <th class="pb-2"></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach (var v in m.Vendedores)
+                        {
+                            var (meta, conAjuste) = m.MetaDe(v);
+                            <tr class="@(v.Id == m.Vendedor.Id ? "bg-indigo-50/60" : "")">
+                                <td class="py-2 pr-3">@v.Nombre</td>
+                                <td class="py-2 pr-3 text-right tabular-nums">@(meta is null ? "Sin meta" : Formato.Dinero(meta.Value, cfg.Moneda))</td>
+                                <td class="py-2 pr-3">
+                                    @if (conAjuste) { <span class="rounded-full bg-indigo-100 px-2 py-0.5 text-xs text-indigo-800">Con incremento</span> }
+                                    else { <span class="text-slate-500">Solo general</span> }
+                                </td>
+                                <td class="py-2 text-right"><a href="/gerente/metas?vendedor=@v.Id&periodo=@m.Periodo.Texto#ajuste" class="text-indigo-700 hover:underline">Ajustar</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="ajuste" class="tarjeta scroll-mt-4">
+            <h2 class="font-medium">Ajuste individual</h2>
+            <p class="mt-1 text-sm text-slate-600">Súbele la meta a una persona en particular. El incremento se suma a la meta general solo para ella; deja vacío lo que no cambia.</p>
+            <form method="get" class="mt-4 flex items-end gap-2">
+                <input type="hidden" name="periodo" value="@m.Periodo.Texto" />
+                <div class="min-w-48">
+                    <label for="vendedor" class="etiqueta">Desarrollador de Negocios</label>
+                    <select id="vendedor" name="vendedor" class="campo">
+                        @foreach (var v in m.Vendedores)
+                        {
+                            <option value="@v.Id" selected="@(v.Id == m.Vendedor.Id)">@v.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="boton-secundario py-2">Elegir</button>
+            </form>
+            <form method="post" asp-page-handler="Ajuste" class="mt-5 flex flex-col gap-5">
+                <input type="hidden" name="vendedorId" value="@m.Vendedor.Id" />
+                <input type="hidden" name="anio" value="@m.Periodo.Anio" />
+                <input type="hidden" name="mes" value="@m.Periodo.Mes" />
+                <h3 class="text-sm font-semibold">@m.Vendedor.Nombre · @Formato.NombrePeriodo(m.Periodo)</h3>
+                <div class="flex flex-wrap items-end gap-4 text-sm" data-ajuste-ventas data-general="@Valor(m.GeneralVentas ?? 0)">
+                    <div>
+                        <span class="etiqueta">Meta general</span>
+                        <p class="py-2 text-slate-600">@(m.GeneralVentas is null ? "Sin meta" : Formato.Dinero(m.GeneralVentas.Value, cfg.Moneda))</p>
+                    </div>
+                    <div>
+                        <label for="incremento_ventas" class="etiqueta">+ Incremento (@cfg.Moneda)</label>
+                        <input id="incremento_ventas" name="incremento_ventas" type="number" inputmode="decimal" min="0.01" step="0.01" value="@Valor(m.IncrementoVentas)" class="campo max-w-40" />
+                    </div>
+                    <div>
+                        <span class="etiqueta">Meta del mes para esta persona</span>
+                        <p class="py-2 font-semibold" data-total>—</p>
+                    </div>
+                </div>
+                @{ TablaActividad(true); }
+                <div><button type="submit" class="boton">Guardar ajuste</button></div>
+            </form>
+        </section>
+    }
+</div>

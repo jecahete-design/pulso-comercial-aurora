@@ -1,0 +1,20 @@
+@page
+@model CambiarClaveModel
+<div class="flex max-w-md flex-col gap-6">
+    <h1 class="text-xl font-semibold">Cambiar mi contraseña</h1>
+    <section class="tarjeta">
+        <form method="post" class="flex flex-col gap-4">
+            <div>
+                <label for="actual" class="etiqueta">Contraseña actual</label>
+                <input id="actual" name="actual" type="password" autocomplete="current-password" required class="campo" />
+            </div>
+            <div>
+                <label for="nueva" class="etiqueta">Contraseña nueva (mínimo 8 caracteres)</label>
+                <input id="nueva" name="nueva" type="password" autocomplete="new-password" required minlength="8" class="campo" />
+            </div>
+            <div>
+                <button type="submit" class="boton">Guardar contraseña</button>
+            </div>
+        </form>
+    </section>
+</div>

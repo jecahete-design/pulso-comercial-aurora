@@ -1,0 +1,87 @@
+@model ModeloEquipo
+@* Totales del equipo y tabla "Pulso del equipo". La meta del equipo es la suma
+   de las metas individuales del período. *@
+@{
+    var filas = Model.Filas;
+    var vendido = filas.Sum(f => f.Vista.Resultados.Vendido);
+    var meta = filas.Sum(f => f.Vista.Resultados.Meta ?? 0);
+    var total = filas.Count > 0
+        ? Pulso.CalcularResultados(vendido, meta == 0 ? null : meta, filas[0].Vista.Periodo, filas[0].Vista.Corte)
+        : null;
+    static double? Parte(decimal valor, decimal total) => total > 0 ? (double)(valor / total) * 100 : null;
+}
+<div class="flex flex-col gap-6">
+    @if (total is not null)
+    {
+        <partial name="_IndicadoresResultados" model='new ModeloResultados(total, Model.Moneda, "Meta total", "Ventas")' />
+    }
+    <section class="tarjeta">
+        <h2 class="mb-3 font-medium">Pulso del equipo</h2>
+        @if (filas.Count == 0)
+        {
+            <p class="text-sm text-slate-600">Todavía no hay Desarrolladores de Negocios activos. Créalos en Usuarios.</p>
+        }
+        else
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="text-left text-slate-500">
+                        <tr>
+                            <th class="pb-2 font-medium">Desarrollador de Negocios</th>
+                            <th class="pb-2 font-medium">Actividad hoy</th>
+                            <th class="pb-2 font-medium">Actividad semana</th>
+                            <th class="pb-2 text-right font-medium">Ventas</th>
+                            <th class="pb-2 text-right font-medium">Meta</th>
+                            <th class="pb-2 text-right font-medium">Cumplimiento</th>
+                            <th class="pb-2 pl-4 font-medium">Resultados</th>
+                            <th class="pb-2 pl-4 font-medium">Comparación de metas</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach (var (vendedor, vista) in filas)
+                        {
+                            var r = vista.Resultados;
+                            var peso = Parte(r.Meta ?? 0, meta);
+                            var aporte = Parte(r.Vendido, vendido);
+                            <tr>
+                                <td class="py-2.5"><a href="/gerente/vendedores/@vendedor.Id?periodo=@Model.Periodo.Texto" class="font-medium text-indigo-700 hover:underline">@vendedor.Nombre</a></td>
+                                <td class="py-2.5">
+                                    @if (vista.Dia is not null)
+                                    {
+                                        <partial name="_Semaforo" model='(vista.Dia.Estado, (string?)"Meta cumplida")' />
+                                    }
+                                    else
+                                    {
+                                        <span class="text-slate-400">—</span>
+                                    }
+                                </td>
+                                <td class="py-2.5"><partial name="_Semaforo" model="(vista.Semana.Estado, (string?)null)" /></td>
+                                <td class="py-2.5 text-right">@Formato.Dinero(r.Vendido, Model.Moneda)</td>
+                                <td class="py-2.5 text-right">@(r.Meta is null ? "—" : Formato.Dinero(r.Meta.Value, Model.Moneda))</td>
+                                <td class="py-2.5 text-right">@Formato.Porcentaje(r.Cumplimiento)</td>
+                                <td class="py-2.5 pl-4"><partial name="_Semaforo" model="(r.Estado, (string?)null)" /></td>
+                                <td class="py-2.5 pl-4">
+                                    @if (r.Meta is null || peso is null)
+                                    {
+                                        <span class="text-slate-400">Sin meta</span>
+                                    }
+                                    else
+                                    {
+                                        @* Peso de su meta frente a lo que aporta a las ventas del equipo. *@
+                                        <div class="min-w-40">
+                                            <div class="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                                                <div class="h-full rounded-full bg-indigo-500" style="width: @Formato.N(peso.Value)%"></div>
+                                            </div>
+                                            <div class="mt-1 text-xs text-slate-700">@Formato.Porcentaje(peso) de la meta del equipo</div>
+                                            <div class="text-xs text-slate-500">Aporta @Formato.Porcentaje(aporte) de las ventas</div>
+                                        </div>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
