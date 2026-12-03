@@ -1,0 +1,50 @@
+@{
+    var usuario = ViewData["Usuario"] as Usuario;
+    (string Href, string Texto)[] enlaces = usuario?.Rol switch
+    {
+        Roles.Gerente => [("/gerente", "Pulso del equipo"), ("/gerente/metas", "Metas"), ("/gerente/productos", "Productos"), ("/gerente/usuarios", "Usuarios")],
+        Roles.Vendedor => [("/vendedor", "Mi Pulso"), ("/vendedor/actividad", "Registrar actividad"), ("/vendedor/ventas", "Registrar venta"), ("/vendedor/desempeno", "Mi desempeño")],
+        _ => [],
+    };
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pulso Comercial Aurora</title>
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+</head>
+<body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
+    @if (usuario is not null)
+    {
+        <header class="border-b border-slate-200 bg-white">
+            <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+                <a href="/" class="font-semibold text-indigo-700">Pulso Comercial Aurora</a>
+                <nav class="flex min-w-max flex-1 flex-wrap gap-4 text-sm">
+                    @foreach (var (href, texto) in enlaces)
+                    {
+                        <a href="@href" class="text-slate-600 hover:text-slate-900">@texto</a>
+                    }
+                </nav>
+                <a href="/cambiarclave" class="text-sm text-slate-600 hover:text-slate-900">@usuario.Nombre · @Roles.Nombre(usuario.Rol)</a>
+                <form method="post" action="/salir">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="boton-secundario">Cerrar sesión</button>
+                </form>
+            </div>
+        </header>
+        <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+            <partial name="_Mensajes" />
+            @RenderBody()
+        </main>
+    }
+    else
+    {
+        <main class="flex flex-1 items-center justify-center p-4">
+            @RenderBody()
+        </main>
+    }
+    <script src="~/js/app.js" asp-append-version="true"></script>
+</body>
+</html>

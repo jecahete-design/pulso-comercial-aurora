@@ -1,0 +1,64 @@
+@page
+@model PulsoComercialAurora.Pages.Gerente.UsuariosModel
+<div class="flex flex-col gap-6">
+    <h1 class="text-xl font-semibold">Desarrolladores de Negocios y usuarios</h1>
+    <section class="tarjeta">
+        <h2 class="mb-3 font-medium">Nuevo usuario</h2>
+        <form method="post" asp-page-handler="Crear" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
+            <div>
+                <label for="nombre-nuevo" class="etiqueta">Nombre</label>
+                <input id="nombre-nuevo" name="nombre" required maxlength="120" class="campo" />
+            </div>
+            <div>
+                <label for="correo-nuevo" class="etiqueta">Correo</label>
+                <input id="correo-nuevo" name="correo" type="email" required class="campo" />
+            </div>
+            <div>
+                <label for="rol-nuevo" class="etiqueta">Rol</label>
+                <select id="rol-nuevo" name="rol" class="campo">
+                    <option value="vendedor" selected>@Roles.Nombre(Roles.Vendedor)</option>
+                    <option value="gerente">@Roles.Nombre(Roles.Gerente)</option>
+                </select>
+            </div>
+            <div>
+                <label for="clave-nueva" class="etiqueta">Contraseña temporal</label>
+                <input id="clave-nueva" name="clave" type="password" autocomplete="new-password" required minlength="8" class="campo" />
+            </div>
+            <button type="submit" class="boton">Crear</button>
+        </form>
+    </section>
+    <section class="tarjeta">
+        <h2 class="mb-3 font-medium">Equipo</h2>
+        <ul class="divide-y divide-slate-200">
+            @foreach (var u in Model.Usuarios)
+            {
+                <li class="flex flex-wrap items-start gap-3 py-3">
+                    <form method="post" asp-page-handler="Renombrar" class="flex min-w-60 flex-1 flex-wrap items-center gap-2">
+                        <input type="hidden" name="id" value="@u.Id" />
+                        <input name="nombre" value="@u.Nombre" required maxlength="120" aria-label="Nombre de @u.Email" class="campo max-w-xs flex-1" />
+                        <button type="submit" class="boton-secundario">Guardar</button>
+                        <span class="text-sm text-slate-600">@u.Email</span>
+                    </form>
+                    <span class="rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-medium text-indigo-800">@Roles.Nombre(u.Rol)</span>
+                    <span class="rounded-full px-2.5 py-1 text-xs font-medium @(u.Activo ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600")">@(u.Activo ? "Activo" : "Inactivo")</span>
+                    @if (u.Id != Model.Usuario.Id)
+                    {
+                        <form method="post" asp-page-handler="Estado">
+                            <input type="hidden" name="id" value="@u.Id" />
+                            <input type="hidden" name="activo" value="@((!u.Activo).ToString().ToLowerInvariant())" />
+                            <button type="submit" class="boton-secundario">@(u.Activo ? "Desactivar" : "Activar")</button>
+                        </form>
+                        <details class="text-sm">
+                            <summary class="boton-secundario cursor-pointer list-none">Nueva contraseña</summary>
+                            <form method="post" asp-page-handler="Clave" class="mt-2 flex items-center gap-2">
+                                <input type="hidden" name="id" value="@u.Id" />
+                                <input name="clave" type="password" autocomplete="new-password" required minlength="8" placeholder="Temporal, mínimo 8" aria-label="Nueva contraseña de @u.Email" class="campo max-w-48" />
+                                <button type="submit" class="boton-secundario">Asignar</button>
+                            </form>
+                        </details>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+</div>

@@ -1,0 +1,29 @@
+@page
+@model ConfiguracionInicialModel
+<div class="tarjeta w-full max-w-md">
+    <h1 class="text-xl font-semibold text-indigo-700">Bienvenido a Pulso Comercial Aurora</h1>
+    <p class="mb-5 mt-1 text-sm text-slate-600">
+        La base de datos está lista y todavía no hay usuarios. Crea la cuenta del
+        <strong>gerente</strong>; después, desde Usuarios, crearás a los Desarrolladores de Negocios.
+        Esta pantalla desaparece en cuanto exista el primer usuario.
+    </p>
+    <form method="post" class="flex flex-col gap-4">
+        <div>
+            <label for="nombre" class="etiqueta">Nombre</label>
+            <input id="nombre" name="nombre" value="@Model.Nombre" required maxlength="120" class="campo" />
+        </div>
+        <div>
+            <label for="correo" class="etiqueta">Correo</label>
+            <input id="correo" name="correo" type="email" value="@Model.Correo" required class="campo" />
+        </div>
+        <div>
+            <label for="clave" class="etiqueta">Contraseña (mínimo 8 caracteres)</label>
+            <input id="clave" name="clave" type="password" autocomplete="new-password" required minlength="8" class="campo" />
+        </div>
+        @if (Model.Mensaje is not null)
+        {
+            <p role="alert" class="text-sm text-red-700">@Model.Mensaje</p>
+        }
+        <button type="submit" class="boton">Crear gerente e ingresar</button>
+    </form>
+</div>

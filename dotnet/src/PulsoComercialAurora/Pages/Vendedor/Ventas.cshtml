@@ -1,0 +1,88 @@
+@page
+@model PulsoComercialAurora.Pages.Vendedor.VentasModel
+<div class="flex flex-col gap-6">
+    <h1 class="text-xl font-semibold">Registrar venta</h1>
+
+    <section class="tarjeta">
+        @if (Model.Productos.Count == 0)
+        {
+            <p class="text-sm text-slate-600">Todavía no hay productos activos en el catálogo. Pide a tu gerente que los cree para poder registrar ventas.</p>
+        }
+        else
+        {
+            <form method="post" asp-page-handler="Registrar" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+                <div>
+                    <label for="fecha" class="etiqueta">Fecha</label>
+                    <input id="fecha" name="fecha" type="date" value="@Fechas.Iso(Model.Hoy)" max="@Fechas.Iso(Model.Hoy)" required class="campo" />
+                </div>
+                <div>
+                    <label for="cliente" class="etiqueta">Cliente</label>
+                    <input id="cliente" name="cliente" required maxlength="160" class="campo" />
+                </div>
+                <div>
+                    <label for="producto" class="etiqueta">Producto</label>
+                    <select id="producto" name="producto" required class="campo">
+                        <option value="" disabled selected>Elige…</option>
+                        @foreach (var p in Model.Productos)
+                        {
+                            <option value="@p.Id">@p.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label for="monto" class="etiqueta">Monto (@Model.Moneda)</label>
+                    <input id="monto" name="monto" type="number" inputmode="decimal" min="0.01" step="0.01" required class="campo" />
+                </div>
+                <div class="sm:col-span-2 lg:col-span-3">
+                    <label for="notas" class="etiqueta">Notas (opcional)</label>
+                    <textarea id="notas" name="notas" rows="2" maxlength="500" placeholder="Algo adicional sobre esta venta" class="campo resize-y"></textarea>
+                </div>
+                <button type="submit" class="boton">Registrar venta</button>
+            </form>
+        }
+    </section>
+
+    <section class="tarjeta">
+        <h2 class="mb-3 font-medium">Mis ventas de @Formato.NombrePeriodo(Model.Vista.Periodo)</h2>
+        @if (Model.Vista.Ventas.Count == 0)
+        {
+            <p class="text-sm text-slate-600">Aún no registras ventas este mes.</p>
+        }
+        else
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="text-left text-slate-500">
+                        <tr>
+                            <th class="pb-2 font-medium">Fecha</th>
+                            <th class="pb-2 font-medium">Cliente</th>
+                            <th class="pb-2 font-medium">Producto</th>
+                            <th class="pb-2 text-right font-medium">Monto</th>
+                            <th class="pb-2 pl-4 font-medium">Notas</th>
+                            <th class="pb-2"></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach (var v in Model.Vista.Ventas)
+                        {
+                            <tr>
+                                <td class="whitespace-nowrap py-2">@Formato.FechaCorta(v.Fecha)</td>
+                                <td class="py-2">@v.Cliente</td>
+                                <td class="py-2">@v.Producto</td>
+                                <td class="py-2 text-right">@Formato.Dinero(v.Monto, Model.Moneda)</td>
+                                <td class="max-w-64 py-2 pl-4 text-slate-600">@(v.Notas ?? "—")</td>
+                                <td class="py-2 text-right">
+                                    <form method="post" asp-page-handler="Eliminar">
+                                        <input type="hidden" name="id" value="@v.Id" />
+                                        <button type="submit" class="boton-secundario">Eliminar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <p class="mt-3 text-xs text-slate-500">Para corregir una venta del mes, elimínala y regístrala de nuevo. Las de meses anteriores ya no se pueden modificar.</p>
+    </section>
+</div>

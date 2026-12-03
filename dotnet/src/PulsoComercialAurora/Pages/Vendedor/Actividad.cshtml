@@ -1,0 +1,45 @@
+@page
+@model PulsoComercialAurora.Pages.Vendedor.ActividadModel
+@{
+    var notas = Model.Registro?.Notas ?? new Dictionary<string, string>();
+}
+<div class="flex max-w-3xl flex-col gap-6">
+    <h1 class="text-xl font-semibold">Registrar actividad</h1>
+
+    <section class="tarjeta">
+        <form method="get" class="flex items-end gap-2">
+            <div>
+                <label for="fecha" class="etiqueta">Día</label>
+                <input id="fecha" name="fecha" type="date" value="@Fechas.Iso(Model.Fecha)" max="@Fechas.Iso(Model.Hoy)" required class="campo" />
+            </div>
+            <button type="submit" class="boton-secundario py-2">Cambiar día</button>
+        </form>
+    </section>
+
+    <section class="tarjeta">
+        <p class="mb-4 text-sm text-slate-600">
+            Escribe el <strong>total del día</strong> para cada actividad. Si quieres, agrega una
+            nota con algo adicional (cliente, contexto, pendiente).
+            @(Model.Registro is null
+                ? " Puedes volver y actualizarlo cuantas veces necesites."
+                : " Ya hay un registro para este día; al guardar se actualiza.")
+        </p>
+        <form method="post" class="flex flex-col gap-4">
+            <input type="hidden" name="fecha" value="@Fechas.Iso(Model.Fecha)" />
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach (var a in Pulso.Actividades)
+                {
+                    var clave = Pulso.Clave(a);
+                    <div class="flex flex-col gap-1.5">
+                        <label for="@clave" class="etiqueta">@Pulso.Nombre(a)</label>
+                        <input id="@clave" name="@clave" type="number" inputmode="numeric" min="0" step="1" value="@(Model.Registro?.Valor(a) ?? 0)" required class="campo" />
+                        <textarea name="nota_@clave" rows="2" maxlength="500" placeholder="Notas (opcional)" aria-label="Notas de @Pulso.Nombre(a)" class="campo resize-y text-sm">@(notas.GetValueOrDefault(clave))</textarea>
+                    </div>
+                }
+            </div>
+            <div>
+                <button type="submit" class="boton">Guardar actividad</button>
+            </div>
+        </form>
+    </section>
+</div>

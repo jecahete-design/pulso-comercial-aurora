@@ -1,0 +1,44 @@
+@page "/gerente/vendedores/{id:guid}"
+@model PulsoComercialAurora.Pages.Gerente.Vendedores.DetalleModel
+@{
+    var p = Model.Vista.Periodo;
+}
+<div class="flex flex-col gap-6">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <a href="/gerente?periodo=@p.Texto" class="text-sm text-indigo-700 hover:underline">← Pulso del equipo</a>
+            <h1 class="text-xl font-semibold">
+                @Model.Vendedor.Nombre · @Formato.NombrePeriodo(p)
+                @if (!Model.Vendedor.Activo)
+                {
+                    <span class="ml-2 text-sm font-normal text-slate-500">(inactivo)</span>
+                }
+            </h1>
+        </div>
+        <div class="flex items-end gap-2">
+            <partial name="_SelectorPeriodo" model="(p, (Periodo?)Model.Actual)" />
+            <a href="/gerente/metas?vendedor=@Model.Vendedor.Id&periodo=@p.Texto#ajuste" class="boton-secundario py-2">Ver metas</a>
+        </div>
+    </div>
+    <partial name="_VistaPulso" model="new ModeloVista(Model.Vista, Model.Moneda)" />
+    <section class="tarjeta">
+        <h2 class="mb-3 font-medium">Notas de @Model.Vendedor.Nombre</h2>
+        @if (Model.Notas.Count == 0)
+        {
+            <p class="text-sm text-slate-600">No dejó notas en este período.</p>
+        }
+        else
+        {
+            <ul class="divide-y divide-slate-100 text-sm">
+                @foreach (var n in Model.Notas)
+                {
+                    <li class="flex flex-col gap-0.5 py-2 sm:flex-row sm:gap-4">
+                        <span class="w-24 shrink-0 text-slate-500">@Formato.FechaCorta(n.Fecha)</span>
+                        <span class="w-48 shrink-0 font-medium">@n.Campo</span>
+                        <span class="whitespace-pre-line text-slate-700">@n.Texto</span>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>
