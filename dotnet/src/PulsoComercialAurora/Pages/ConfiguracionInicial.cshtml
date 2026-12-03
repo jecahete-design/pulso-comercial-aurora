@@ -2,11 +2,23 @@
 @model ConfiguracionInicialModel
 <div class="tarjeta w-full max-w-md">
     <h1 class="text-xl font-semibold text-indigo-700">Bienvenido a Pulso Comercial Aurora</h1>
-    <p class="mb-5 mt-1 text-sm text-slate-600">
-        La base de datos está lista y todavía no hay usuarios. Crea la cuenta del
-        <strong>gerente</strong>; después, desde Usuarios, crearás a los Desarrolladores de Negocios.
-        Esta pantalla desaparece en cuanto exista el primer usuario.
-    </p>
+    @if (Model.HayImportados)
+    {
+        <p class="mb-5 mt-1 text-sm text-slate-600">
+            Los datos ya están en la base, pero las cuentas llegaron <strong>sin contraseña</strong>.
+            Escribe el correo del <strong>gerente</strong> y elige su contraseña. Después, desde Usuarios,
+            asigna una contraseña temporal a cada Desarrollador de Negocios.
+            Esta pantalla desaparece en cuanto el gerente tenga contraseña.
+        </p>
+    }
+    else
+    {
+        <p class="mb-5 mt-1 text-sm text-slate-600">
+            La base de datos está lista y todavía no hay usuarios. Crea la cuenta del
+            <strong>gerente</strong>; después, desde Usuarios, crearás a los Desarrolladores de Negocios.
+            Esta pantalla desaparece en cuanto exista el gerente.
+        </p>
+    }
     <form method="post" class="flex flex-col gap-4">
         <div>
             <label for="nombre" class="etiqueta">Nombre</label>
@@ -24,6 +36,6 @@
         {
             <p role="alert" class="text-sm text-red-700">@Model.Mensaje</p>
         }
-        <button type="submit" class="boton">Crear gerente e ingresar</button>
+        <button type="submit" class="boton">@(Model.HayImportados ? "Guardar contraseña e ingresar" : "Crear gerente e ingresar")</button>
     </form>
 </div>

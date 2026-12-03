@@ -14,7 +14,7 @@ public class LoginModel(PulsoDbContext db, SignInManager<Usuario> acceso, UserMa
 
     public async Task<IActionResult> OnGetAsync()
     {
-        if (!await db.Users.AnyAsync()) return Redirect("/configuracioninicial");
+        if (await Arranque.FaltaGerenteAsync(db)) return Redirect("/configuracioninicial");
         return User.Identity?.IsAuthenticated == true ? Redirect("/") : Page();
     }
 

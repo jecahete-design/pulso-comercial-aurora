@@ -17,6 +17,7 @@ Para instalarla en el servidor, sigue [DESPLIEGUE-IIS.md](DESPLIEGUE-IIS.md).
 | `src/PulsoComercialAurora/Pages` | Pantallas: `Vendedor/*`, `Gerente/*`, login y primer arranque |
 | `tests/PulsoComercialAurora.Tests` | Pruebas del motor (los mismos casos que la versión TypeScript) |
 | `basedatos/crear-o-actualizar.sql` | Script de las tablas para un administrador de base de datos |
+| `basedatos/exportar-desde-supabase.py` | Genera el script T-SQL con los datos de Supabase (sale a `basedatos/datos/`, que no se sube a GitHub) |
 | `estilos` | Fuente de `wwwroot/css/app.css` (Tailwind) |
 
 ## Permisos
@@ -55,6 +56,25 @@ cd dotnet/estilos && npm install && npm run compilar
 ```
 
 ## Publicar
+
+En el servidor: Visual Studio 2026 → clic derecho en el proyecto → Publicar →
+perfil **IIS** (`Properties/PublishProfiles/IIS.pubxml`). Detalle en
+[DESPLIEGUE-IIS.md](DESPLIEGUE-IIS.md).
+
+## Traspasar los datos de Supabase
+
+Desde la raíz del repositorio, con `.env.local` presente:
+
+```bash
+python3 dotnet/basedatos/exportar-desde-supabase.py
+```
+
+Genera `basedatos/datos/base-completa-con-datos.sql` (tablas + datos) e
+`importar-datos-supabase.sql` (solo datos). Tienen datos reales: no se suben a
+GitHub. Los usuarios llegan sin contraseña; el primer arranque deja ponerle
+contraseña al gerente y él asigna las demás desde Usuarios.
+
+## Paquete automático
 
 GitHub Actions (`.github/workflows/dotnet-iis.yml`) compila, prueba y deja el
 paquete `pulso-iis` en cada cambio dentro de `dotnet/`.

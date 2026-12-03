@@ -41,6 +41,10 @@
                     </form>
                     <span class="rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-medium text-indigo-800">@Roles.Nombre(u.Rol)</span>
                     <span class="rounded-full px-2.5 py-1 text-xs font-medium @(u.Activo ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600")">@(u.Activo ? "Activo" : "Inactivo")</span>
+                    @if (u.PasswordHash is null)
+                    {
+                        <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800">Sin contraseña: asígnale una</span>
+                    }
                     @if (u.Id != Model.Usuario.Id)
                     {
                         <form method="post" asp-page-handler="Estado">

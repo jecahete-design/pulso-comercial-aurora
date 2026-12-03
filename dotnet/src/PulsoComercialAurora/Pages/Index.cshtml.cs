@@ -12,7 +12,7 @@ public class IndexModel(PulsoDbContext db) : PageModel
 {
     public async Task<IActionResult> OnGetAsync()
     {
-        if (!await db.Users.AnyAsync()) return Redirect("/configuracioninicial");
+        if (await Arranque.FaltaGerenteAsync(db)) return Redirect("/configuracioninicial");
         if (User.Identity?.IsAuthenticated != true) return Redirect("/login");
         var usuario = await db.Users.FindAsync(Guid.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value));
         return Redirect(usuario is { Activo: true } ? PaginaBase.RutaInicio(usuario.Rol) : "/login");
