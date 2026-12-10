@@ -1,0 +1,12 @@
+{
+  "name": "pulso-estilos",
+  "private": true,
+  "description": "Compila wwwroot/css/app.css con Tailwind. Solo se usa al cambiar clases en las vistas; el servidor IIS no necesita Node.",
+  "scripts": {
+    "compilar": "tailwindcss -i ./app.css -o ../src/PulsoComercialAurora/wwwroot/css/app.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.3",
+    "tailwindcss": "4.3.3"
+  }
+}

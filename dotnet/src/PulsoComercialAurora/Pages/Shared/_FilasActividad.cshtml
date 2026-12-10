@@ -1,0 +1,18 @@
+@model (IReadOnlyList<LecturaActividad> Detalle, string? TextoVerde)
+<ul class="flex flex-col gap-3">
+    @foreach (var l in Model.Detalle)
+    {
+        <li>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <span class="font-medium">@Pulso.Nombre(l.Actividad)</span>
+                <span class="flex items-center gap-2 text-slate-600">
+                    @(l.Meta is null ? $"{l.Realizado}" : $"{l.Realizado} de {l.Meta} · {Formato.Porcentaje(l.Cumplimiento)}")
+                    <partial name="_Semaforo" model="(l.Estado, Model.TextoVerde)" />
+                </span>
+            </div>
+            <div class="mt-1 h-2 overflow-hidden rounded-full bg-slate-100">
+                <div class="h-full rounded-full @Formato.PuntoEstado(l.Estado)" style="width: @Formato.N(Math.Min(l.Cumplimiento ?? 0, 100))%"></div>
+            </div>
+        </li>
+    }
+</ul>

@@ -1,0 +1,9 @@
+@page
+@model PulsoComercialAurora.Pages.Gerente.IndexModel
+<div class="flex flex-col gap-6">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <h1 class="text-xl font-semibold">Dashboard gerencial · @Formato.NombrePeriodo(Model.Periodo)</h1>
+        <partial name="_SelectorPeriodo" model="(Model.Periodo, (Periodo?)Model.Actual)" />
+    </div>
+    <partial name="_TablaEquipo" model="new ModeloEquipo(Model.Equipo, Model.Moneda, Model.Periodo)" />
+</div>

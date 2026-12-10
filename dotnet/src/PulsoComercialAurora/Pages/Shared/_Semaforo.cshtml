@@ -1,0 +1,5 @@
+@model (Estado Estado, string? TextoVerde)
+<span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium @Formato.FondoEstado(Model.Estado)">
+    <span class="h-2.5 w-2.5 rounded-full @Formato.PuntoEstado(Model.Estado)" aria-hidden="true"></span>
+    @Formato.TextoEstado(Model.Estado, Model.TextoVerde)
+</span>
