@@ -75,13 +75,10 @@ public class MetasModel : PaginaGerente
         int.TryParse(Campo("anio"), out var anio) && int.TryParse(Campo("mes"), out var mes) && mes is >= 1 and <= 12 && anio is >= 2020 and <= 2100
             ? new Periodo(anio, mes) : null;
 
-    string Volver(Periodo p, Guid? vendedor = null) =>
-        $"/gerente/metas?periodo={p.Texto}" + (vendedor is null ? "" : $"&vendedor={vendedor}#ajuste");
-
     public async Task<IActionResult> OnPostGeneralesAsync()
     {
         if (LeerPeriodoFormulario() is not { } p) return Error("Elige un período válido.");
-        var volver = Volver(p);
+        var volver = new { periodo = p.Texto };
         var (montoValido, monto) = MontoOpcional("monto");
         if (!montoValido) return Error("La meta de ventas debe ser mayor que cero.", volver);
 
@@ -114,18 +111,18 @@ public class MetasModel : PaginaGerente
     public async Task<IActionResult> OnPostAjusteAsync(Guid vendedorId)
     {
         if (LeerPeriodoFormulario() is not { } p) return Error("Elige un período válido.");
-        var volver = Volver(p, vendedorId);
+        var volver = new { periodo = p.Texto, vendedor = vendedorId };
         if (!await Db.Users.AnyAsync(u => u.Id == vendedorId && u.Rol == Roles.Vendedor))
-            return Error("Elige un Desarrollador de Negocios.", volver);
+            return Error("Elige un Desarrollador de Negocios.", volver, "ajuste");
         var (incrementoValido, incremento) = MontoOpcional("incremento_ventas");
-        if (!incrementoValido) return Error("El incremento de ventas debe ser mayor que cero, o quedar vacío.", volver);
+        if (!incrementoValido) return Error("El incremento de ventas debe ser mayor que cero, o quedar vacío.", volver, "ajuste");
 
         var incrementos = new Dictionary<string, int?>();
         foreach (var a in Motor.Pulso.Actividades)
         {
             var clave = Motor.Pulso.Clave(a);
             var (valido, valor) = EnteroPositivoOpcional($"incremento_{clave}");
-            if (!valido) return Error("Los incrementos deben ser enteros mayores que cero, o quedar vacíos.", volver);
+            if (!valido) return Error("Los incrementos deben ser enteros mayores que cero, o quedar vacíos.", volver, "ajuste");
             incrementos[clave] = valor;
         }
 
@@ -144,6 +141,6 @@ public class MetasModel : PaginaGerente
             else fila.IncrementoDiario = valor.Value;
         }
         await Db.SaveChangesAsync();
-        return Ok("Ajuste guardado.", volver);
+        return Ok("Ajuste guardado.", volver, "ajuste");
     }
 }

@@ -26,7 +26,7 @@ public class ActividadModel : PaginaVendedor
     {
         var hoy = await Pulso.HoyAsync();
         if (!Fechas.EsFecha(fecha, out var dia)) return Error("Elige una fecha válida.");
-        var volver = $"/vendedor/actividad?fecha={Fechas.Iso(dia)}";
+        var volver = new { fecha = Fechas.Iso(dia) };
         if (dia > hoy) return Error("No puedes registrar actividad de días futuros.", volver);
 
         var valores = new Dictionary<Actividad, int>();

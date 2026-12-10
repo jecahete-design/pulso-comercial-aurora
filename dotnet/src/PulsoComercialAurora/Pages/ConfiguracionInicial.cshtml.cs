@@ -19,14 +19,14 @@ public class ConfiguracionInicialModel(PulsoDbContext db, UserManager<Usuario> u
 
     public async Task<IActionResult> OnGetAsync()
     {
-        if (!await Arranque.FaltaGerenteAsync(db)) return Redirect("/");
+        if (!await Arranque.FaltaGerenteAsync(db)) return RedirectToPage("/Index");
         HayImportados = await db.Users.AnyAsync();
         return Page();
     }
 
     public async Task<IActionResult> OnPostAsync(string? nombre, string? correo, string? clave)
     {
-        if (!await Arranque.FaltaGerenteAsync(db)) return Redirect("/");
+        if (!await Arranque.FaltaGerenteAsync(db)) return RedirectToPage("/Index");
         HayImportados = await db.Users.AnyAsync();
         Nombre = nombre?.Trim();
         Correo = correo?.Trim().ToLowerInvariant();
@@ -62,6 +62,6 @@ public class ConfiguracionInicialModel(PulsoDbContext db, UserManager<Usuario> u
             return Page();
         }
         await acceso.SignInAsync(gerente, isPersistent: false);
-        return Redirect("/gerente");
+        return RedirectToPage("/Gerente/Index");
     }
 }

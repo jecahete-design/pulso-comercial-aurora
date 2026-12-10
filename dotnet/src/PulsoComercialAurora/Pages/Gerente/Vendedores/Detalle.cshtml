@@ -6,7 +6,7 @@
 <div class="flex flex-col gap-6">
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-            <a href="/gerente?periodo=@p.Texto" class="text-sm text-indigo-700 hover:underline">← Pulso del equipo</a>
+            <a asp-page="/Gerente/Index" asp-route-periodo="@p.Texto" class="text-sm text-indigo-700 hover:underline">← Pulso del equipo</a>
             <h1 class="text-xl font-semibold">
                 @Model.Vendedor.Nombre · @Formato.NombrePeriodo(p)
                 @if (!Model.Vendedor.Activo)
@@ -17,7 +17,7 @@
         </div>
         <div class="flex items-end gap-2">
             <partial name="_SelectorPeriodo" model="(p, (Periodo?)Model.Actual)" />
-            <a href="/gerente/metas?vendedor=@Model.Vendedor.Id&periodo=@p.Texto#ajuste" class="boton-secundario py-2">Ver metas</a>
+            <a asp-page="/Gerente/Metas" asp-route-vendedor="@Model.Vendedor.Id" asp-route-periodo="@p.Texto" asp-fragment="ajuste" class="boton-secundario py-2">Ver metas</a>
         </div>
     </div>
     <partial name="_VistaPulso" model="new ModeloVista(Model.Vista, Model.Moneda)" />

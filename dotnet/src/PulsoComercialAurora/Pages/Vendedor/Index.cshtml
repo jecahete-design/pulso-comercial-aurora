@@ -4,8 +4,8 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-xl font-semibold">Mi Pulso Comercial</h1>
         <div class="flex gap-2">
-            <a href="/vendedor/actividad" class="boton">+ Registrar actividad</a>
-            <a href="/vendedor/ventas" class="boton">+ Registrar venta</a>
+            <a asp-page="/Vendedor/Actividad" class="boton">+ Registrar actividad</a>
+            <a asp-page="/Vendedor/Ventas" class="boton">+ Registrar venta</a>
         </div>
     </div>
     <partial name="_VistaPulso" model="new ModeloVista(Model.Vista, Model.Moneda)" />

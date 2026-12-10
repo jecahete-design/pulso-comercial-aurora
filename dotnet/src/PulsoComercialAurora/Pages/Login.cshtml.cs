@@ -14,8 +14,8 @@ public class LoginModel(PulsoDbContext db, SignInManager<Usuario> acceso, UserMa
 
     public async Task<IActionResult> OnGetAsync()
     {
-        if (await Arranque.FaltaGerenteAsync(db)) return Redirect("/configuracioninicial");
-        return User.Identity?.IsAuthenticated == true ? Redirect("/") : Page();
+        if (await Arranque.FaltaGerenteAsync(db)) return RedirectToPage("/ConfiguracionInicial");
+        return User.Identity?.IsAuthenticated == true ? RedirectToPage("/Index") : Page();
     }
 
     public async Task<IActionResult> OnPostAsync(string? correo, string? clave)
@@ -48,6 +48,6 @@ public class LoginModel(PulsoDbContext db, SignInManager<Usuario> acceso, UserMa
             Mensaje = "Correo o contraseña incorrectos.";
             return Page();
         }
-        return Redirect(PaginaBase.RutaInicio(usuario.Rol));
+        return RedirectToPage(PaginaBase.PaginaInicio(usuario.Rol));
     }
 }

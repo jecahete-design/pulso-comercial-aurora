@@ -44,7 +44,7 @@
                             var peso = Parte(r.Meta ?? 0, meta);
                             var aporte = Parte(r.Vendido, vendido);
                             <tr>
-                                <td class="py-2.5"><a href="/gerente/vendedores/@vendedor.Id?periodo=@Model.Periodo.Texto" class="font-medium text-indigo-700 hover:underline">@vendedor.Nombre</a></td>
+                                <td class="py-2.5"><a asp-page="/Gerente/Vendedores/Detalle" asp-route-id="@vendedor.Id" asp-route-periodo="@Model.Periodo.Texto" class="font-medium text-indigo-700 hover:underline">@vendedor.Nombre</a></td>
                                 <td class="py-2.5">
                                     @if (vista.Dia is not null)
                                     {

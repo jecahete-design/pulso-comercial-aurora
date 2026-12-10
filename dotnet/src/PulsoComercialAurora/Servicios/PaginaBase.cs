@@ -23,7 +23,7 @@ public abstract class PaginaBase : PageModel
     protected PulsoDbContext Db => HttpContext.RequestServices.GetRequiredService<PulsoDbContext>();
     protected ServicioPulso Pulso => HttpContext.RequestServices.GetRequiredService<ServicioPulso>();
 
-    public static string RutaInicio(string rol) => rol == Roles.Gerente ? "/gerente" : "/vendedor";
+    public static string PaginaInicio(string rol) => rol == Roles.Gerente ? "/Gerente/Index" : "/Vendedor/Index";
 
     public override async Task OnPageHandlerExecutionAsync(
         PageHandlerExecutingContext contexto, PageHandlerExecutionDelegate siguiente)
@@ -33,12 +33,12 @@ public abstract class PaginaBase : PageModel
         if (usuario is null || !usuario.Activo)
         {
             await HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
-            contexto.Result = Redirect("/login");
+            contexto.Result = RedirectToPage("/Login");
             return;
         }
         if (RolRequerido is not null && usuario.Rol != RolRequerido)
         {
-            contexto.Result = Redirect(RutaInicio(usuario.Rol));
+            contexto.Result = RedirectToPage(PaginaInicio(usuario.Rol));
             return;
         }
         Usuario = usuario;
@@ -47,16 +47,16 @@ public abstract class PaginaBase : PageModel
     }
 
     // Mensajes que sobreviven a la redirección después de guardar.
-    protected IActionResult Ok(string mensaje, string? url = null)
+    protected IActionResult Ok(string mensaje, object? valoresRuta = null, string? fragmento = null)
     {
         TempData["ok"] = mensaje;
-        return url is null ? RedirectToPage() : Redirect(url);
+        return RedirectToPage(pageName: null, pageHandler: null, routeValues: valoresRuta, fragment: fragmento);
     }
 
-    protected IActionResult Error(string mensaje, string? url = null)
+    protected IActionResult Error(string mensaje, object? valoresRuta = null, string? fragmento = null)
     {
         TempData["error"] = mensaje;
-        return url is null ? RedirectToPage() : Redirect(url);
+        return RedirectToPage(pageName: null, pageHandler: null, routeValues: valoresRuta, fragment: fragmento);
     }
 
     protected string Campo(string nombre) => Request.Form[nombre].ToString().Trim();

@@ -110,7 +110,7 @@
                                     @if (conAjuste) { <span class="rounded-full bg-indigo-100 px-2 py-0.5 text-xs text-indigo-800">Con incremento</span> }
                                     else { <span class="text-slate-500">Solo general</span> }
                                 </td>
-                                <td class="py-2 text-right"><a href="/gerente/metas?vendedor=@v.Id&periodo=@m.Periodo.Texto#ajuste" class="text-indigo-700 hover:underline">Ajustar</a></td>
+                                <td class="py-2 text-right"><a asp-page="/Gerente/Metas" asp-route-vendedor="@v.Id" asp-route-periodo="@m.Periodo.Texto" asp-fragment="ajuste" class="text-indigo-700 hover:underline">Ajustar</a></td>
                             </tr>
                         }
                     </tbody>
