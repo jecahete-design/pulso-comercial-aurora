@@ -7,11 +7,11 @@ namespace PulsoComercialAurora.Pages;
 
 public class SalirModel(SignInManager<Usuario> acceso) : PageModel
 {
-    public IActionResult OnGet() => Redirect("/");
+    public IActionResult OnGet() => RedirectToPage("/Index");
 
     public async Task<IActionResult> OnPostAsync()
     {
         await acceso.SignOutAsync();
-        return Redirect("/login");
+        return RedirectToPage("/Login");
     }
 }
