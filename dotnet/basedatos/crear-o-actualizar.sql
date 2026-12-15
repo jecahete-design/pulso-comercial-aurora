@@ -383,3 +383,63 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261215185332_ClientesReunionesPropuestas'
+)
+BEGIN
+    CREATE TABLE [DetallesActividad] (
+        [Id] uniqueidentifier NOT NULL,
+        [RegistroId] uniqueidentifier NOT NULL,
+        [Actividad] nvarchar(20) NOT NULL,
+        [Orden] int NOT NULL,
+        [Cliente] nvarchar(160) NOT NULL,
+        CONSTRAINT [PK_DetallesActividad] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_DetallesActividad_Actividad] CHECK ([Actividad] IN ('reuniones','propuestas')),
+        CONSTRAINT [FK_DetallesActividad_Actividades_RegistroId] FOREIGN KEY ([RegistroId]) REFERENCES [Actividades] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261215185332_ClientesReunionesPropuestas'
+)
+BEGIN
+    CREATE TABLE [DetallesActividadServicios] (
+        [DetalleId] uniqueidentifier NOT NULL,
+        [ProductoId] uniqueidentifier NOT NULL,
+        CONSTRAINT [PK_DetallesActividadServicios] PRIMARY KEY ([DetalleId], [ProductoId]),
+        CONSTRAINT [FK_DetallesActividadServicios_DetallesActividad_DetalleId] FOREIGN KEY ([DetalleId]) REFERENCES [DetallesActividad] ([Id]) ON DELETE CASCADE,
+        CONSTRAINT [FK_DetallesActividadServicios_Productos_ProductoId] FOREIGN KEY ([ProductoId]) REFERENCES [Productos] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261215185332_ClientesReunionesPropuestas'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_DetallesActividad_RegistroId_Actividad_Orden] ON [DetallesActividad] ([RegistroId], [Actividad], [Orden]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261215185332_ClientesReunionesPropuestas'
+)
+BEGIN
+    CREATE INDEX [IX_DetallesActividadServicios_ProductoId] ON [DetallesActividadServicios] ([ProductoId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261215185332_ClientesReunionesPropuestas'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261215185332_ClientesReunionesPropuestas', N'10.0.15');
+END;
+
+COMMIT;
+GO
+

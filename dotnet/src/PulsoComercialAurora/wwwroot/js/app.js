@@ -73,3 +73,52 @@ document.querySelectorAll("[data-ajuste-ventas]").forEach((bloque) => {
   campo.addEventListener("input", pintar);
   pintar();
 });
+
+// 3. Registro de actividad: por cada reunión y cada propuesta se abre una
+//    línea con el cliente y los servicios. Al bajar la cantidad se quitan
+//    las últimas líneas; al subirla se agregan vacías.
+document.querySelectorAll("form[data-actividad]").forEach((formulario) => {
+  formulario.querySelectorAll("input[data-cantidad]").forEach((cantidad) => {
+    const bloque = cantidad.dataset.cantidad && formulario.querySelector(`[data-detalles="${cantidad.dataset.cantidad}"]`);
+    if (!bloque) return;
+    const lineas = bloque.querySelector("[data-lineas]");
+    const plantilla = bloque.querySelector("template[data-plantilla]");
+    const maximo = Number(cantidad.max) || 50;
+    const sincronizar = () => {
+      const n = Math.min(maximo, Math.max(0, Math.floor(Number(cantidad.value) || 0)));
+      while (lineas.children.length > n) lineas.lastElementChild.remove();
+      while (lineas.children.length < n) {
+        const i = lineas.children.length;
+        const html = plantilla.innerHTML.replaceAll("__i__", String(i)).replaceAll("__numero__", String(i + 1));
+        lineas.insertAdjacentHTML("beforeend", html);
+      }
+      bloque.classList.toggle("hidden", n === 0);
+    };
+    cantidad.addEventListener("input", sincronizar);
+    sincronizar();
+  });
+
+  // Cada línea necesita al menos un servicio marcado.
+  const revisarServicios = () => {
+    let valido = true;
+    formulario.querySelectorAll("[data-lineas] [data-servicios]").forEach((grupo) => {
+      const casillas = [...grupo.querySelectorAll('input[type="checkbox"]')];
+      if (casillas.length === 0) return;
+      const ok = casillas.some((c) => c.checked);
+      casillas[0].setCustomValidity(ok ? "" : "Elige al menos un servicio.");
+      if (!ok) valido = false;
+    });
+    return valido;
+  };
+  formulario.addEventListener("change", (e) => {
+    if (e.target.matches('[data-servicios] input[type="checkbox"]')) {
+      e.target.closest("[data-servicios]").querySelectorAll("input").forEach((c) => c.setCustomValidity(""));
+    }
+  });
+  formulario.addEventListener("submit", (e) => {
+    if (!revisarServicios()) {
+      e.preventDefault();
+      formulario.reportValidity();
+    }
+  });
+});

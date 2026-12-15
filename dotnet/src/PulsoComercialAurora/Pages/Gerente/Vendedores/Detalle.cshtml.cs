@@ -12,6 +12,7 @@ public class DetalleModel : PaginaGerente
     public VistaPulso Vista { get; private set; } = null!;
     public Periodo Actual { get; private set; }
     public List<Nota> Notas { get; private set; } = [];
+    public List<LineaCliente> Clientes { get; private set; } = [];
     public string Moneda { get; private set; } = "USD";
 
     public async Task<IActionResult> OnGetAsync(Guid id, string? periodo)
@@ -24,6 +25,7 @@ public class DetalleModel : PaginaGerente
         var p = Fechas.LeerPeriodo(periodo, Actual);
         Vista = await Pulso.CargarVistaAsync(id, p);
         Notas = await Pulso.CargarNotasAsync(id, p);
+        Clientes = await Pulso.CargarClientesAsync(id, p);
         return Page();
     }
 }

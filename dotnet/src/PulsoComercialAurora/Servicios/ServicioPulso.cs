@@ -14,6 +14,9 @@ public sealed record FilaEquipo(Usuario Vendedor, VistaPulso Vista);
 
 public sealed record Nota(DateOnly Fecha, string Campo, string Texto);
 
+// Una reunión o propuesta con su cliente y los servicios ofrecidos.
+public sealed record LineaCliente(DateOnly Fecha, string Actividad, string Cliente, IReadOnlyList<string> Servicios);
+
 // Lecturas de la base de datos para los dashboards. Quien llama decide de qué
 // vendedores pide datos: un vendedor solo pide los suyos.
 public class ServicioPulso(PulsoDbContext db)
@@ -131,6 +134,32 @@ public class ServicioPulso(PulsoDbContext db)
     }
 
     // Notas que dejó el vendedor en el período, de la más reciente a la más antigua.
+    public async Task<List<LineaCliente>> CargarClientesAsync(Guid vendedorId, Periodo periodo)
+    {
+        var desde = Fechas.InicioMes(periodo);
+        var hasta = Fechas.FinMes(periodo);
+        var filas = await (
+            from r in db.Actividades.AsNoTracking()
+            where r.VendedorId == vendedorId && r.Fecha >= desde && r.Fecha <= hasta
+            from d in r.Detalles
+            select new
+            {
+                r.Fecha,
+                d.Actividad,
+                d.Orden,
+                d.Cliente,
+                Servicios = d.Servicios.Select(s => s.Producto!.Nombre).ToList(),
+            }).ToListAsync();
+        return filas
+            .OrderByDescending(f => f.Fecha).ThenBy(f => f.Actividad).ThenBy(f => f.Orden)
+            .Select(f => new LineaCliente(
+                f.Fecha,
+                f.Actividad == "reuniones" ? "Reunión" : "Propuesta",
+                f.Cliente,
+                f.Servicios.Order().ToList()))
+            .ToList();
+    }
+
     public async Task<List<Nota>> CargarNotasAsync(Guid vendedorId, Periodo periodo)
     {
         var desde = Fechas.InicioMes(periodo);

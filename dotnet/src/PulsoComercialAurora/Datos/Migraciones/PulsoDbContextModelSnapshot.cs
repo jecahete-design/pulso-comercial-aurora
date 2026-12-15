@@ -245,6 +245,54 @@ namespace PulsoComercialAurora.Datos.Migraciones
                         });
                 });
 
+            modelBuilder.Entity("PulsoComercialAurora.Datos.DetalleActividad", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Actividad")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Cliente")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("RegistroId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RegistroId", "Actividad", "Orden")
+                        .IsUnique();
+
+                    b.ToTable("DetallesActividad", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_DetallesActividad_Actividad", "[Actividad] IN ('reuniones','propuestas')");
+                        });
+                });
+
+            modelBuilder.Entity("PulsoComercialAurora.Datos.DetalleActividadServicio", b =>
+                {
+                    b.Property<Guid>("DetalleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ProductoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("DetalleId", "ProductoId");
+
+                    b.HasIndex("ProductoId");
+
+                    b.ToTable("DetallesActividadServicios", (string)null);
+                });
+
             modelBuilder.Entity("PulsoComercialAurora.Datos.MetaGeneralActividad", b =>
                 {
                     b.Property<int>("Anio")
@@ -571,6 +619,32 @@ namespace PulsoComercialAurora.Datos.Migraciones
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PulsoComercialAurora.Datos.DetalleActividad", b =>
+                {
+                    b.HasOne("PulsoComercialAurora.Datos.RegistroActividad", null)
+                        .WithMany("Detalles")
+                        .HasForeignKey("RegistroId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PulsoComercialAurora.Datos.DetalleActividadServicio", b =>
+                {
+                    b.HasOne("PulsoComercialAurora.Datos.DetalleActividad", null)
+                        .WithMany("Servicios")
+                        .HasForeignKey("DetalleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PulsoComercialAurora.Datos.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Producto");
+                });
+
             modelBuilder.Entity("PulsoComercialAurora.Datos.RegistroActividad", b =>
                 {
                     b.HasOne("PulsoComercialAurora.Datos.Usuario", null)
@@ -595,6 +669,16 @@ namespace PulsoComercialAurora.Datos.Migraciones
                         .IsRequired();
 
                     b.Navigation("Producto");
+                });
+
+            modelBuilder.Entity("PulsoComercialAurora.Datos.DetalleActividad", b =>
+                {
+                    b.Navigation("Servicios");
+                });
+
+            modelBuilder.Entity("PulsoComercialAurora.Datos.RegistroActividad", b =>
+                {
+                    b.Navigation("Detalles");
                 });
 #pragma warning restore 612, 618
         }

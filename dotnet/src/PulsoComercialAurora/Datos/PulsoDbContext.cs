@@ -12,6 +12,8 @@ public class PulsoDbContext(DbContextOptions<PulsoDbContext> options)
 {
     public DbSet<Producto> Productos => Set<Producto>();
     public DbSet<RegistroActividad> Actividades => Set<RegistroActividad>();
+    public DbSet<DetalleActividad> DetallesActividad => Set<DetalleActividad>();
+    public DbSet<DetalleActividadServicio> DetallesActividadServicios => Set<DetalleActividadServicio>();
     public DbSet<Venta> Ventas => Set<Venta>();
     public DbSet<MetaGeneralVentas> MetasGeneralesVentas => Set<MetaGeneralVentas>();
     public DbSet<MetaGeneralActividad> MetasGeneralesActividad => Set<MetaGeneralActividad>();
@@ -51,6 +53,24 @@ public class PulsoDbContext(DbContextOptions<PulsoDbContext> options)
             e.HasOne<Usuario>().WithMany().HasForeignKey(a => a.VendedorId).OnDelete(DeleteBehavior.Restrict);
             e.Property(a => a.NotasJson).HasColumnName("Notas").IsRequired();
             e.Ignore(a => a.Notas);
+        });
+
+        b.Entity<DetalleActividad>(e =>
+        {
+            e.ToTable("DetallesActividad", t =>
+                t.HasCheckConstraint("CK_DetallesActividad_Actividad", "[Actividad] IN ('reuniones','propuestas')"));
+            e.Property(d => d.Actividad).HasMaxLength(20).IsRequired();
+            e.Property(d => d.Cliente).HasMaxLength(160).IsRequired();
+            e.HasIndex(d => new { d.RegistroId, d.Actividad, d.Orden }).IsUnique();
+            e.HasOne<RegistroActividad>().WithMany(r => r.Detalles).HasForeignKey(d => d.RegistroId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<DetalleActividadServicio>(e =>
+        {
+            e.ToTable("DetallesActividadServicios");
+            e.HasKey(s => new { s.DetalleId, s.ProductoId });
+            e.HasOne<DetalleActividad>().WithMany(d => d.Servicios).HasForeignKey(s => s.DetalleId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(s => s.Producto).WithMany().HasForeignKey(s => s.ProductoId).OnDelete(DeleteBehavior.Restrict);
         });
 
         b.Entity<Venta>(e =>

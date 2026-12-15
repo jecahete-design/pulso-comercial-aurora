@@ -47,6 +47,7 @@ public class RegistroActividad
     public int Prospectos { get; set; }
     public string NotasJson { get; set; } = "{}";
     public DateTime ActualizadoEn { get; set; } = DateTime.UtcNow;
+    public List<DetalleActividad> Detalles { get; set; } = [];
 
     public int Valor(Actividad a) => a switch
     {
@@ -86,6 +87,28 @@ public class RegistroActividad
         Fecha = Fecha,
         Valores = Pulso.Actividades.Select(Valor).ToArray(),
     };
+}
+
+// Cada reunión y cada propuesta del día: cliente y servicios ofrecidos.
+// Hay tantas filas como la cantidad registrada para esa actividad.
+public class DetalleActividad
+{
+    // Actividades que piden cliente y servicios.
+    public static readonly Motor.Actividad[] ConDetalle = [Motor.Actividad.Reuniones, Motor.Actividad.Propuestas];
+
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid RegistroId { get; set; }
+    public string Actividad { get; set; } = ""; // "reuniones" o "propuestas"
+    public int Orden { get; set; }
+    public string Cliente { get; set; } = "";
+    public List<DetalleActividadServicio> Servicios { get; set; } = [];
+}
+
+public class DetalleActividadServicio
+{
+    public Guid DetalleId { get; set; }
+    public Guid ProductoId { get; set; }
+    public Producto? Producto { get; set; }
 }
 
 public class Venta
