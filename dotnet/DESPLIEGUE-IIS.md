@@ -23,7 +23,10 @@ Necesitas acceso de administrador al servidor (Escritorio remoto) y a SQL Server
    marca **Servidor web (IIS)**.
 2. **Instalar el .NET 10 Hosting Bundle** *después* de IIS. Descárgalo desde la
    página oficial de Microsoft (*dotnet.microsoft.com → .NET 10 → ASP.NET Core
-   Runtime → Windows → Hosting Bundle*) e instálalo.
+   Runtime → Windows → Hosting Bundle*) e instálalo. Usa la versión **10.0.16 o
+   posterior**: las anteriores tienen fallas de seguridad publicadas
+   (CVE-2026-133289 y CVE-2026-136581). Mantenlo al día con Windows Update o
+   reinstalando la versión más reciente cada mes.
 3. **Reiniciar IIS.** Abre *Símbolo del sistema* como administrador y ejecuta
    `iisreset`.
 4. **Instalar Git y Visual Studio 2026** (carga de trabajo *Desarrollo de ASP.NET y web*).
