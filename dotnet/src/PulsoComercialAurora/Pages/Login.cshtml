@@ -1,0 +1,21 @@
+@page
+@model LoginModel
+<div class="tarjeta w-full max-w-sm">
+    <h1 class="text-xl font-semibold text-indigo-700">Pulso Comercial Aurora</h1>
+    <p class="mb-5 mt-1 text-sm text-slate-600">Ingresa con tu correo y contraseña.</p>
+    <form method="post" class="flex flex-col gap-4">
+        <div>
+            <label for="correo" class="etiqueta">Correo</label>
+            <input id="correo" name="correo" type="email" autocomplete="email" value="@Model.Correo" required class="campo" />
+        </div>
+        <div>
+            <label for="clave" class="etiqueta">Contraseña</label>
+            <input id="clave" name="clave" type="password" autocomplete="current-password" required class="campo" />
+        </div>
+        @if (Model.Mensaje is not null)
+        {
+            <p role="alert" class="text-sm text-red-700">@Model.Mensaje</p>
+        }
+        <button type="submit" class="boton">Ingresar</button>
+    </form>
+</div>

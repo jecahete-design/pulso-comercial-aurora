@@ -1,0 +1,26 @@
+@model ModeloResultados
+@{
+    var r = Model.R;
+    var brecha = r.Brecha is null ? "—" : r.Brecha > 0 ? Formato.Dinero(r.Brecha.Value, Model.Moneda) : "Meta alcanzada";
+    var notaBrecha = r.Brecha < 0 ? $"Superada por {Formato.Dinero(-r.Brecha.Value, Model.Moneda)}" : null;
+
+    void Indicador(string titulo, string valor, string? nota = null)
+    {
+        <div class="tarjeta">
+            <div class="text-sm text-slate-600">@titulo</div>
+            <div class="mt-1 text-2xl font-semibold">@valor</div>
+            @if (nota is not null)
+            {
+                <div class="mt-1 text-xs text-slate-500">@nota</div>
+            }
+        </div>
+    }
+}
+<div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    @{
+        Indicador(Model.TituloMeta, r.Meta is null ? "Sin meta" : Formato.Dinero(r.Meta.Value, Model.Moneda));
+        Indicador(Model.TituloVendido, Formato.Dinero(r.Vendido, Model.Moneda));
+        Indicador("% cumplimiento", Formato.Porcentaje(r.Cumplimiento), $"Avance esperado a la fecha: {Formato.Porcentaje(r.Esperado)}");
+        Indicador("Brecha", brecha, notaBrecha);
+    }
+</div>

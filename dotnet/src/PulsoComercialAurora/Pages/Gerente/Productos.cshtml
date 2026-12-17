@@ -1,0 +1,43 @@
+@page
+@model PulsoComercialAurora.Pages.Gerente.ProductosModel
+<div class="flex flex-col gap-6">
+    <h1 class="text-xl font-semibold">Productos</h1>
+    <section class="tarjeta">
+        <h2 class="mb-3 font-medium">Nuevo producto</h2>
+        <form method="post" asp-page-handler="Crear" class="flex flex-wrap items-end gap-3">
+            <div class="min-w-60 flex-1">
+                <label for="nombre-nuevo" class="etiqueta">Nombre</label>
+                <input id="nombre-nuevo" name="nombre" required maxlength="120" class="campo" />
+            </div>
+            <button type="submit" class="boton">Crear</button>
+        </form>
+    </section>
+    <section class="tarjeta">
+        <h2 class="mb-3 font-medium">Catálogo</h2>
+        @if (Model.Productos.Count == 0)
+        {
+            <p class="text-sm text-slate-600">Todavía no hay productos. Crea el primero arriba.</p>
+        }
+        else
+        {
+            <ul class="divide-y divide-slate-200">
+                @foreach (var p in Model.Productos)
+                {
+                    <li class="flex flex-wrap items-start gap-3 py-3">
+                        <form method="post" asp-page-handler="Renombrar" class="flex min-w-60 flex-1 flex-wrap items-center gap-2">
+                            <input type="hidden" name="id" value="@p.Id" />
+                            <input name="nombre" value="@p.Nombre" required maxlength="120" aria-label="Nombre de @p.Nombre" class="campo max-w-sm flex-1" />
+                            <button type="submit" class="boton-secundario">Guardar</button>
+                        </form>
+                        <span class="rounded-full px-2.5 py-1 text-xs font-medium @(p.Activo ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600")">@(p.Activo ? "Activo" : "Inactivo")</span>
+                        <form method="post" asp-page-handler="Estado">
+                            <input type="hidden" name="id" value="@p.Id" />
+                            <input type="hidden" name="activo" value="@((!p.Activo).ToString().ToLowerInvariant())" />
+                            <button type="submit" class="boton-secundario">@(p.Activo ? "Desactivar" : "Activar")</button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>

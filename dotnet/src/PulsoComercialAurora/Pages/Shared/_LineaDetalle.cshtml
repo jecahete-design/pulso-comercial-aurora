@@ -1,0 +1,28 @@
+@model ModeloLineaDetalle
+@* Una línea de reunión o propuesta: cliente y servicios. La plantilla usa los
+   marcadores "__i__" (índice) y "__numero__", que app.js reemplaza al abrir la línea. *@
+@{
+    var numero = Model.Indice == ModeloLineaDetalle.Marcador ? "__numero__" : (int.Parse(Model.Indice) + 1).ToString();
+    var singular = Model.Nombre == "Reuniones" ? "Reunión" : "Propuesta";
+}
+<div class="rounded-lg border border-slate-200 bg-slate-50 p-3" data-linea>
+    <div class="grid gap-3 sm:grid-cols-[minmax(0,14rem)_1fr]">
+        <div>
+            <label for="@(Model.Clave)_cliente_@Model.Indice" class="etiqueta">@singular @numero · Cliente</label>
+            <input id="@(Model.Clave)_cliente_@Model.Indice" name="@(Model.Clave)_cliente_@Model.Indice" value="@Model.Cliente"
+                   required maxlength="160" autocomplete="off" placeholder="Nombre del cliente" class="campo" />
+        </div>
+        <div role="group" aria-label="Servicios de @singular.ToLowerInvariant() @numero" data-servicios>
+            <span class="etiqueta">Servicios</span>
+            <div class="flex flex-wrap gap-2">
+                @foreach (var s in Model.Opciones)
+                {
+                    <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 py-1 text-sm has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50 has-[:checked]:text-indigo-800">
+                        <input type="checkbox" name="@(Model.Clave)_servicios_@Model.Indice" value="@s.Id" checked="@Model.Elegidos.Contains(s.Id)" class="accent-indigo-600" />
+                        @s.Nombre@(s.Activo ? "" : " (inactivo)")
+                    </label>
+                }
+            </div>
+        </div>
+    </div>
+</div>

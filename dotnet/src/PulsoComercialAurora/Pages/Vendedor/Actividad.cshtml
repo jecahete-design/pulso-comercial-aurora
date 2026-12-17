@@ -1,0 +1,76 @@
+@page
+@model PulsoComercialAurora.Pages.Vendedor.ActividadModel
+@{
+    var notas = Model.Registro?.Notas ?? new Dictionary<string, string>();
+    var activos = Model.Servicios.Where(s => s.Activo).ToList();
+}
+<div class="flex max-w-3xl flex-col gap-6">
+    <h1 class="text-xl font-semibold">Registrar actividad</h1>
+
+    <section class="tarjeta">
+        <form method="get" class="flex items-end gap-2">
+            <div>
+                <label for="fecha" class="etiqueta">Día</label>
+                <input id="fecha" name="fecha" type="date" value="@Fechas.Iso(Model.Fecha)" max="@Fechas.Iso(Model.Hoy)" required class="campo" />
+            </div>
+            <button type="submit" class="boton-secundario py-2">Cambiar día</button>
+        </form>
+    </section>
+
+    <section class="tarjeta">
+        <p class="mb-4 text-sm text-slate-600">
+            Escribe el <strong>total del día</strong> para cada actividad. Si quieres, agrega una
+            nota con algo adicional (contexto, pendiente). En <strong>Reuniones</strong> y
+            <strong>Propuestas</strong> se abre una línea por cada una para indicar el cliente y los servicios.
+            @(Model.Registro is null
+                ? " Puedes volver y actualizarlo cuantas veces necesites."
+                : " Ya hay un registro para este día; al guardar se actualiza.")
+        </p>
+        <form method="post" class="flex flex-col gap-6" data-actividad>
+            <input type="hidden" name="fecha" value="@Fechas.Iso(Model.Fecha)" />
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach (var a in Pulso.Actividades)
+                {
+                    var clave = Pulso.Clave(a);
+                    var conDetalle = DetalleActividad.ConDetalle.Contains(a);
+                    <div class="flex flex-col gap-1.5">
+                        <label for="@clave" class="etiqueta">@Pulso.Nombre(a)</label>
+                        <input id="@clave" name="@clave" type="number" inputmode="numeric" min="0" step="1"
+                               max="@(conDetalle ? ActividadModel.MaximoDetalles : null)"
+                               data-cantidad="@(conDetalle ? clave : null)"
+                               value="@(Model.Registro?.Valor(a) ?? 0)" required class="campo" />
+                        <textarea name="nota_@clave" rows="2" maxlength="500" placeholder="Notas (opcional)" aria-label="Notas de @Pulso.Nombre(a)" class="campo resize-y text-sm">@(notas.GetValueOrDefault(clave))</textarea>
+                    </div>
+                }
+            </div>
+
+            @foreach (var a in DetalleActividad.ConDetalle)
+            {
+                var clave = Pulso.Clave(a);
+                var lineas = Model.Lineas(a);
+                <fieldset class="flex flex-col gap-3 @(lineas.Count == 0 ? "hidden" : "")" data-detalles="@clave">
+                    <legend class="mb-2 font-medium">@Pulso.Nombre(a) del día</legend>
+                    @if (activos.Count == 0)
+                    {
+                        <p class="text-sm text-amber-800">Todavía no hay servicios para elegir. Pide al gerente que los cree en Productos.</p>
+                    }
+                    <div class="flex flex-col gap-3" data-lineas>
+                        @for (var i = 0; i < lineas.Count; i++)
+                        {
+                            var elegidos = lineas[i].Servicios.Select(s => s.ProductoId).ToHashSet();
+                            var opciones = Model.Servicios.Where(s => s.Activo || elegidos.Contains(s.Id)).ToList();
+                            <partial name="_LineaDetalle" model="new ModeloLineaDetalle(clave, Pulso.Nombre(a), i.ToString(), lineas[i].Cliente, opciones, elegidos)" />
+                        }
+                    </div>
+                    <template data-plantilla>
+                        <partial name="_LineaDetalle" model="new ModeloLineaDetalle(clave, Pulso.Nombre(a), ModeloLineaDetalle.Marcador, null, activos, new HashSet<Guid>())" />
+                    </template>
+                </fieldset>
+            }
+
+            <div>
+                <button type="submit" class="boton">Guardar actividad</button>
+            </div>
+        </form>
+    </section>
+</div>

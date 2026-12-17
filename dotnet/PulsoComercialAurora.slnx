@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PulsoComercialAurora/PulsoComercialAurora.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PulsoComercialAurora.Tests/PulsoComercialAurora.Tests.csproj" />
+  </Folder>
+</Solution>

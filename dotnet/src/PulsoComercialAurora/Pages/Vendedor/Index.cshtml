@@ -1,0 +1,12 @@
+@page
+@model PulsoComercialAurora.Pages.Vendedor.IndexModel
+<div class="flex flex-col gap-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-xl font-semibold">Mi Pulso Comercial</h1>
+        <div class="flex gap-2">
+            <a asp-page="/Vendedor/Actividad" class="boton">+ Registrar actividad</a>
+            <a asp-page="/Vendedor/Ventas" class="boton">+ Registrar venta</a>
+        </div>
+    </div>
+    <partial name="_VistaPulso" model="new ModeloVista(Model.Vista, Model.Moneda)" />
+</div>

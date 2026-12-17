@@ -1,0 +1,9 @@
+@model (Periodo Periodo, Periodo? Maximo)
+@* Formulario GET: cambia ?periodo=AAAA-MM de la página actual. *@
+<form method="get" class="flex items-end gap-2">
+    <div>
+        <label for="periodo" class="etiqueta">Período</label>
+        <input id="periodo" name="periodo" type="month" value="@Model.Periodo.Texto" max="@Model.Maximo?.Texto" required class="campo" />
+    </div>
+    <button type="submit" class="boton-secundario py-2">Ver</button>
+</form>

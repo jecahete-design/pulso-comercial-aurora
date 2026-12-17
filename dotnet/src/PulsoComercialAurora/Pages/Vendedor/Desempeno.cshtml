@@ -1,0 +1,9 @@
+@page
+@model PulsoComercialAurora.Pages.Vendedor.DesempenoModel
+<div class="flex flex-col gap-6">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <h1 class="text-xl font-semibold">Mi desempeño · @Formato.NombrePeriodo(Model.Vista.Periodo)</h1>
+        <partial name="_SelectorPeriodo" model="(Model.Vista.Periodo, (Periodo?)Model.Actual)" />
+    </div>
+    <partial name="_VistaPulso" model="new ModeloVista(Model.Vista, Model.Moneda)" />
+</div>

@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+/* Clases que aparecen en las vistas y en el código C# (estados del semáforo). */
+@source "../src/PulsoComercialAurora/Pages";
+@source "../src/PulsoComercialAurora/Servicios";
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer components {
+  .tarjeta {
+    @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm;
+  }
+  .etiqueta {
+    @apply mb-1 block text-sm font-medium text-slate-700;
+  }
+  .campo {
+    @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200;
+  }
+  .boton {
+    @apply inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60;
+  }
+  .boton-secundario {
+    @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60;
+  }
+}
