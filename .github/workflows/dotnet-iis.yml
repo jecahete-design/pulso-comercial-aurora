@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
-      - name: Pruebas del motor
+      - name: Pruebas (motor y rutas bajo /pulso)
         run: dotnet test --configuration Release
       - name: Publicar para IIS
         run: dotnet publish src/PulsoComercialAurora -c Release -o publicar

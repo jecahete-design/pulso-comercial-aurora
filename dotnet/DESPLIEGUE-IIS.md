@@ -157,7 +157,7 @@ solo tiene `db_datareader` y `db_datawriter`, agrega también
 1. Abre `C:\fuentes\pulso-comercial-aurora\dotnet\PulsoComercialAurora.slnx`.
 2. **Compilar → Compilar solución.** La primera vez descarga los paquetes NuGet
    (necesita Internet).
-3. Opcional: **Prueba → Ejecutar todas las pruebas** (33 pruebas del motor de semáforos).
+3. Opcional: **Prueba → Ejecutar todas las pruebas** (34 pruebas: 33 del motor de semáforos y 1 que recorre el sitio bajo `/pulso`).
 4. Detén el sitio en IIS (o crea un archivo `app_offline.htm` en
    `C:\inetpub\PulsoComercialAurora`): mientras corre, los archivos están en uso.
 5. En el *Explorador de soluciones*, clic derecho en **PulsoComercialAurora →

@@ -15,7 +15,7 @@ Para instalarla en el servidor, sigue [DESPLIEGUE-IIS.md](DESPLIEGUE-IIS.md).
 | `src/PulsoComercialAurora/Datos` | Tablas (Entity Framework) y migraciones de SQL Server |
 | `src/PulsoComercialAurora/Servicios` | Lecturas de los dashboards, formatos, gráficas SVG y la página base con la sesión |
 | `src/PulsoComercialAurora/Pages` | Pantallas: `Vendedor/*`, `Gerente/*`, login y primer arranque |
-| `tests/PulsoComercialAurora.Tests` | Pruebas del motor (los mismos casos que la versión TypeScript) |
+| `tests/PulsoComercialAurora.Tests` | Pruebas del motor (los mismos casos que la versión TypeScript) y `RutaBaseTests`, que recorre el sitio bajo `/pulso` como en IIS |
 | `basedatos/crear-o-actualizar.sql` | Script de las tablas para un administrador de base de datos |
 | `basedatos/exportar-desde-supabase.py` | Genera el script T-SQL con los datos de Supabase (sale a `basedatos/datos/`, que no se sube a GitHub) |
 | `estilos` | Fuente de `wwwroot/css/app.css` (Tailwind) |
